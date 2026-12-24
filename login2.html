@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login & Register</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url('background.png') no-repeat center center fixed;
+            background-size: cover;
+            background-color: #1a1a2e;
+            /* Fallback color */
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            width: 380px;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        h2 {
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            outline: none;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 16px;
+            text-indent: 15px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-sizing: border-box;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(106, 17, 203, 0.4);
+        }
+
+        span {
+            color: #2575fc;
+            cursor: pointer;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        span:hover {
+            color: #6a11cb;
+        }
+
+        p {
+            margin-top: 25px;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+        <h2 id="title">Login</h2>
+
+        <!-- Register -->
+        <div id="register" style="display:none;">
+            <input type="text" id="ruser" placeholder="Username">
+            <input type="email" id="remail" placeholder="Email">
+            <input type="password" id="rpass" placeholder="Password">
+            <button onclick="register()">Register</button>
+            <p>Already have an account? <span onclick="showLogin()">Login</span></p>
+        </div>
+
+        <!-- Login -->
+        <div id="login">
+            <input type="text" id="luser" placeholder="Username">
+            <input type="password" id="lpass" placeholder="Password">
+            <button onclick="login()">Login</button>
+            <p>Don't have an account? <span onclick="showRegister()">Register</span></p>
+        </div>
+    </div>
+
+    <script>
+        function showRegister() {
+            document.getElementById("login").style.display = "none";
+            document.getElementById("register").style.display = "block";
+            document.getElementById("title").innerText = "Register";
+            clearInputs();
+        }
+
+        function showLogin() {
+            document.getElementById("register").style.display = "none";
+            document.getElementById("login").style.display = "block";
+            document.getElementById("title").innerText = "Login";
+            clearInputs();
+        }
+
+        function clearInputs() {
+            document.getElementById("ruser").value = "";
+            document.getElementById("remail").value = "";
+            document.getElementById("rpass").value = "";
+            document.getElementById("luser").value = "";
+            document.getElementById("lpass").value = "";
+        }
+
+        function register() {
+            let user = document.getElementById("ruser").value.trim();
+            let email = document.getElementById("remail").value.trim();
+            let pass = document.getElementById("rpass").value.trim();
+
+            if (user === "" || email === "" || pass === "") {
+                alert("Please fill all fields");
+                return;
+            }
+
+            // Simple email validation
+            if (!email.includes("@")) {
+                alert("Please enter a valid email address");
+                return;
+            }
+
+            // Get existing users
+            let users = JSON.parse(localStorage.getItem("users") || "[]");
+
+            // Check if user already exists
+            if (users.some(u => u.username === user)) {
+                alert("Username already exists. Please choose another one.");
+                return;
+            }
+
+            // Add new user
+            users.push({ username: user, email: email, password: pass });
+            localStorage.setItem("users", JSON.stringify(users));
+
+            // Also save current user for immediate use if needed by other pages that rely on single 'username' key
+            // Ideally, other pages should check 'currentUser' or similar, but for legacy support we can keep this behavior or remove it.
+            // Based on previous code, other pages might use 'username'. 
+            // However, usually login sets the active session. Registration just creates account.
+            // Let's NOT set 'username' here to force login after registration, which is safer.
+
+            alert("Registration Successful. Please Login.");
+            showLogin();
+        }
+
+        function login() {
+            let user = document.getElementById("luser").value.trim();
+            let pass = document.getElementById("lpass").value.trim();
+
+            if (user === "" || pass === "") {
+                alert("Please enter username and password");
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem("users") || "[]");
+
+            // Backward compatibility check: check old single user storage if 'users' array is empty or user not found
+            let storedUser = localStorage.getItem("username");
+            let storedPass = localStorage.getItem("password");
+
+            let foundUser = users.find(u => u.username === user && u.password === pass);
+
+            if (foundUser || (user === storedUser && pass === storedPass)) {
+                // Set the current logged in user
+                localStorage.setItem("username", user); // Keep this for other pages to know who is logged in
+                alert("Login Successful");
+                window.location.href = "music2.html";
+            } else {
+                alert("Invalid Login Details");
+            }
+        }
+    </script>
+
+</body>
+
+</html>

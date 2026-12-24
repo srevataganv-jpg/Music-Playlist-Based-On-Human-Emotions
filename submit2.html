@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Music Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: black(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 28px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 14px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .add-btn {
+            background: #00e676;
+            color: #000;
+            margin-right: 10px;
+        }
+
+        .logout-btn {
+            background: #ff5252;
+            color: #fff;
+        }
+
+        /* Music Cards */
+        .music-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .music-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, background 0.3s;
+        }
+
+        .music-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .music-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .music-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .music-info {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .music-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.2rem;
+        }
+
+        .music-info p {
+            margin: 0 0 15px 0;
+            font-size: 0.9rem;
+            color: #ddd;
+            opacity: 0.8;
+        }
+
+        .play-btn {
+            background: #fff;
+            color: #2a5298;
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        /* Add Music Form Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .form-container {
+            background: #fff;
+            color: #333;
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .form-container h3 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            font-size: 24px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            color: #888;
+            font-size: 20px;
+            padding: 5px;
+            width: auto;
+            border-radius: 50%;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #ff5252;
+            background: #eee;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-container input[type="text"],
+        .form-container input[type="date"],
+        .form-container input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-container input:focus {
+            border-color: #1e88e5;
+            outline: none;
+        }
+
+        .option-group {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .option-group label {
+            width: 100%;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+            display: block;
+        }
+
+        .option-group button {
+            flex: 1;
+            margin: 0;
+            background: #f0f0f0;
+            color: #555;
+            font-size: 12px;
+            padding: 8px;
+        }
+
+        .option-group button.active {
+            background: #1e88e5;
+            color: #fff;
+            box-shadow: 0 2px 5px rgba(30, 136, 229, 0.3);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(to right, #1e88e5, #42a5f5);
+            color: #fff;
+            padding: 12px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(to right, #1565c0, #1e88e5);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h2>🎧 Music Library</h2>
+        <div>
+            <button class="add-btn" onclick="showForm()">➕ Add Music</button>
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+    </div>
+
+    <!-- Music Cards -->
+    <div class="music-container">
+
+        <!-- Existing Cards -->
+        <div class="music-card">
+            <img src="https://picsum.photos/300/200?music=1" alt="Relax Beats">
+            <div class="music-info">
+                <h3>Relax Beats</h3>
+                <p>Chill / Lo-fi</p>
+                <button class="play-btn" onclick="playSong(0, this)">▶ Play</button>
+            </div>
+        </div>
+
+        <div class="music-card">
+            <img src="https://picsum.photos/300/200?music=2" alt="Morning Vibes">
+            <div class="music-info">
+                <h3>Morning Vibes</h3>
+                <p>Pop / Fresh</p>
+                <button class="play-btn" onclick="playSong(1, this)">▶ Play</button>
+            </div>
+        </div>
+
+        <div class="music-card">
+            <img src="https://picsum.photos/300/200?music=3" alt="Workout Energy">
+            <div class="music-info">
+                <h3>Workout Energy</h3>
+                <p>EDM / Power</p>
+                <button class="play-btn" onclick="playSong(2, this)">▶ Play</button>
+            </div>
+        </div>
+
+        <div class="music-card">
+            <img src="https://picsum.photos/300/200?music=4" alt="Soft Melody">
+            <div class="music-info">
+                <h3>Soft Melody</h3>
+                <p>Instrumental</p>
+                <button class="play-btn" onclick="playSong(3, this)">▶ Play</button>
+            </div>
+        </div>
+
+        <!-- NEW 5 CARDS -->
+        <div class="music-card">
+            <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4" alt="Focus Flow">
+            <div class="music-info">
+                <h3>Focus Flow</h3>
+                <p>Ambient / Study</p>
+                <button class="play-btn" onclick="playSong(4, this)">▶ Play</button>
+            </div>
+        </div>
+
+        <div class="music-card">
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e" alt="Party Hits">
+            <div class="music-info">
+                <h3>Party Hits</h3>
+                <p>Dance / Club</p>
+                <button class="play-btn" onclick="playSong(5, this)">▶ Play</button>
+            </div>
+        </div>
+
+        <div class="music-card">
+            <img src="https://images.unsplash.com/photo-1524678606370-a47ad25cb82a" alt="Sleep Sounds">
+            <div class="music-info">
+                <h3>Sleep Sounds</h3>
+                <p>Calm / Nature</p>
+                <button class="play-btn" onclick="playSong(6, this)">▶ Play</button>
+            </div>
+        </div>
+
+        <div class="music-card">
+            <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d" alt="Rock Energy">
+            <div class="music-info">
+                <h3>Rock Energy</h3>
+                <p>Rock / Classic</p>
+                <button class="play-btn" onclick="playSong(7, this)">▶ Play</button>
+            </div>
+        </div>
+
+        <div class="music-card">
+            <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063" alt="Jazz Nights">
+            <div class="music-info">
+                <h3>Jazz Nights</h3>
+                <p>Jazz / Smooth</p>
+                <button class="play-btn" onclick="playSong(8, this)">▶ Play</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Add Music Form Modal -->
+    <div class="modal-overlay" id="formOverlay" onclick="closeForm(event)">
+        <div class="form-container">
+            <button class="close-btn" onclick="closeForm(null)">✕</button>
+            <h3>Add New Music</h3>
+
+            <div class="form-group">
+                <input type="text" placeholder="Music Name" required>
+            </div>
+
+            <div class="form-group">
+                <input type="date" id="releaseDate" required>
+            </div>
+
+            <div class="option-group">
+                <label>Category</label>
+                <button type="button" onclick="selectOption(this, 'category')">Happy</button>
+                <button type="button" onclick="selectOption(this, 'category')">Sad</button>
+                <button type="button" onclick="selectOption(this, 'category')">Relax</button>
+                <button type="button" onclick="selectOption(this, 'category')">Energetic</button>
+            </div>
+
+            <div class="form-group">
+                <input type="file" accept="audio/*">
+            </div>
+
+            <button class="submit-btn" onclick="submitMusic()">Add Music</button>
+        </div>
+    </div>
+
+    <audio id="audio"></audio>
+
+    <script>
+        const songs = [
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"
+        ];
+
+        const audio = document.getElementById("audio");
+        let currentIndex = -1;
+        let currentBtn = null;
+
+        function playSong(index, btn) {
+            if (currentIndex === index && !audio.paused) {
+                audio.pause();
+                btn.innerHTML = "▶ Play";
+                return;
+            }
+
+            // Reset previous button if any
+            if (currentBtn && currentBtn !== btn) {
+                currentBtn.innerHTML = "▶ Play";
+            }
+
+            currentIndex = index;
+            currentBtn = btn;
+            audio.src = songs[index];
+            audio.play();
+            btn.innerHTML = "⏸ Pause";
+        }
+
+        audio.onended = () => {
+            if (currentBtn) {
+                currentBtn.innerHTML = "▶ Play";
+            }
+            currentIndex = -1;
+        };
+
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                window.location.href = "login2.html";
+            }
+        }
+
+        function showForm() {
+            const overlay = document.getElementById("formOverlay");
+            overlay.style.display = "flex";
+            // Prevent scrolling when modal is open
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeForm(event) {
+            // Close if clicked on overlay (event target is overlay) or if close button (event is null/explicit)
+            if (!event || event.target.id === "formOverlay") {
+                document.getElementById("formOverlay").style.display = "none";
+                document.body.style.overflow = "auto";
+            }
+        }
+
+        function selectOption(button, group) {
+            let buttons = button.parentElement.querySelectorAll("button");
+            buttons.forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
+        }
+
+        function submitMusic() {
+            // Basic validation
+            const inputs = document.querySelectorAll('.form-container input');
+            let filled = true;
+            inputs.forEach(input => {
+                if (input.hasAttribute('required') && !input.value) filled = false;
+            });
+
+            if (!filled) {
+                alert("Please fill in all required fields.");
+                return;
+            }
+
+            alert("Music added successfully!");
+            document.getElementById("formOverlay").style.display = "none";
+            document.body.style.overflow = "auto";
+
+            // Clear inputs
+            inputs.forEach(input => input.value = '');
+            document.querySelectorAll('.option-group button').forEach(btn => btn.classList.remove('active'));
+        }
+    </script>
+
+</body>
+
+</html>
